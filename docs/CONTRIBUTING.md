@@ -1,8 +1,8 @@
 # Contributing to Percona Operator for PostgreSQL documentation
 
-This repository contains the source files for Percona Operator for PostgreSQL documentation and this document explains how you can contribute to it.
+The `docs/` folder of the Operator repository contains the source files for Percona Operator for PostgreSQL documentation. This document explains how you can contribute to it.
 
-If you'd like to submit a code patch, follow the [Contributing guide in the Operator code repository](https://github.com/percona/percona-postgresql-operator/blob/main/CONTRIBUTING.md).
+To submit a code patch, follow the [Contributing guide](../CONTRIBUTING.md) at the repository root. If your code change affects how users install, configure or operate the Operator, update the docs in the same pull request.
 
 By contributing, you agree to the [Percona Community code of conduct](https://github.com/percona/community/blob/main/content/contribute/coc.md).
 
@@ -41,7 +41,7 @@ To contribute to the documentation, you should be familiar with the following te
 - [git](https://git-scm.com/) and [GitHub](https://guides.github.com/activities/hello-world/)
 - [Docker](https://docs.docker.com/get-docker/). It allows you to run MkDocs in a virtual environment instead of installing it and its dependencies on your machine.
 
-The source `.md` files are in the `docs/` directory.
+The source `.md` files are in the `docs/content/` directory. The MkDocs configuration files are in `docs/`.
 
 ### Edit documentation online via GitHub
 
@@ -66,10 +66,10 @@ The steps are the following:
 
 1. [Fork this repository](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/syncing-a-fork)
 2. Clone the fork on your machine,
-3. Go to `k8spg-docs` and add the remote upstream repository:
+3. Go to `percona-postgresql-operator` and add the remote upstream repository:
 
     ```sh
-    git remote add upstream git@github.com:percona/k8spg-docs.git
+    git remote add upstream git@github.com:percona/percona-postgresql-operator.git
     ```
 
 4. Pull the latest changes from upstream
@@ -103,7 +103,7 @@ The steps are the following:
 
    ```
    remote: Create a pull request for 'K8SPG-372-fix-feature-X' on GitHub by visiting:
-   remote:      https://github.com/<your-name>/k8spg-docs/pull/new/K8SPG-372-fix-feature-X
+   remote:      https://github.com/<your-name>/percona-postgresql-operator/pull/new/K8SPG-372-fix-feature-X
    ```
 
 7. Create a pull request on GitHub. The page shows the base branch - the one you offer your changes for, your commit message and a diff - a visual representation of your changes against the original page.  This allows you to make a last-minute review. When you are ready, click the **Create pull request** button.
@@ -120,9 +120,15 @@ To verify how your changes look, generate the static site with the documentation
 
 #### Preconditions
 
-1. Install [Python].
+1. Install [Python] 3.11 or later.
 
-2. Install MkDocs and required extensions:
+2. Go to the `docs` directory. Run all commands in this section from there:
+
+    ```sh
+    cd docs
+    ```
+
+3. Install MkDocs and required extensions:
 
     ```sh
     pip install -r requirements.txt
@@ -136,7 +142,7 @@ To verify how your changes look, generate the static site with the documentation
     mkdocs build
     ```
 
-2. Open `site/index.html`
+2. Open `docs/site/index.html`
 
 #### Live preview
 
@@ -156,13 +162,19 @@ To build the PDF documentation, open the `site/print_page.html` in your browser.
 
 Once your pull request is merged, you are an official Percona Community Contributor. Welcome to the community!
 
+### When your change goes live
+
+Open all documentation pull requests against the `main` branch. Changes on `main` describe the upcoming release, so they are published on [docs.percona.com](https://docs.percona.com/percona-operator-for-postgresql/) together with that release.
+
+If your change fixes the published documentation, for example a broken link or a wrong command, the docs team can publish it earlier. Mention it in the pull request description.
+
 ## Repository structure
 
-The repository includes the following directories and files:
+The `docs` directory includes the following directories and files:
 
 - `mkdocs-base.yml` - the base configuration file. It includes general settings and documentation structure.
 - `mkdocs.yml` - configuration file. Contains the settings for building the docs with Material theme.
-- `docs`:
+- `content`:
   - `*.md` - Source markdown files.
   - `assets` - Images, text snippets and templates
     - `images` - Images, logos and favicons
@@ -181,5 +193,7 @@ The repository includes the following directories and files:
     - `404.html` - The 404 page template
 - `_resourcepdf` - The set of Material theme templates with our customizations for PDF builds
 - `site` - This is where the output HTML files are put after the build
+
+The file `content/references/crd.md` is a legacy CRD reference maintained with the Operator code. It is excluded from the documentation build.
 
 [Python]: https://www.python.org/downloads/
