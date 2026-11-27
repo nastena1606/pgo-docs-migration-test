@@ -47,13 +47,14 @@ else
   TITLE="Publish docs $RELEASE"
 fi
 
+# A rebuilt PR starts again from the current publish; the old PR branch is replaced (force push).
 git branch -f "$PRB" origin/publish
 cd docs
 if [ "$NEWEST" = "$RELEASE" ]; then
-  mike deploy "$RELEASE" latest --update-aliases -b "$PRB"
-  mike set-default latest -b "$PRB"
+  mike deploy "$RELEASE" latest --update-aliases --ignore-remote-status -b "$PRB"
+  mike set-default latest --ignore-remote-status -b "$PRB"
 else
-  mike deploy "$RELEASE" -b "$PRB"
+  mike deploy "$RELEASE" --ignore-remote-status -b "$PRB"
 fi
 cd ..
 git push -q -f origin "$PRB"
