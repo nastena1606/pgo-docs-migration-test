@@ -6,8 +6,9 @@ name: Docs build publish PR
 # Merging the PR is what publishes the docs.
 on:
   push:
+    # No paths filter: creating a docs-* branch must start a build even when it
+    # has no changes compared to the default branch.
     branches: ['docs-[0-9]*']
-    paths: ['docs/**']
   workflow_dispatch:
     inputs:
       branch:
