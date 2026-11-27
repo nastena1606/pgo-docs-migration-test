@@ -1,0 +1,67 @@
+name: Docs backport to production branch
+# When a pull request to main with the docs-publish label is merged, or gets the
+# label after merge, cherry-pick its commit into a docs production branch.
+# Target: the branch named in a label "docs-publish:docs-X.Y.Z", otherwise the
+# newest docs-* branch. Never checks out the pull request head, which keeps
+# pull_request_target safe for pull requests from forks.
+on:
+  pull_request_target:
+    types: [closed, labeled]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: docs-backport-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  backport:
+    if: >-
+      github.event.pull_request.merged == true &&
+      (github.event.action == 'closed' || startsWith(github.event.label.name, 'docs-publish')) &&
+      contains(join(github.event.pull_request.labels.*.name, ' '), 'docs-publish')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.ROBOT_TOKEN }}
+      - name: Cherry-pick and push
+        env:
+          GH_TOKEN: ${{ secrets.ROBOT_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          set -euo pipefail
+          git config user.name "GitHub Action"
+          git config user.email "github-action@users.noreply.github.com"
+          git fetch -q origin '+refs/heads/docs-*:refs/remotes/origin/docs-*'
+          TARGETS=$(echo "$LABELS" | tr ' ' '\n' | sed -n 's/^docs-publish:\(docs-[0-9.]*\)$/\1/p')
+          if [ -z "$TARGETS" ]; then
+            TARGETS=$(git branch -r --list 'origin/docs-*' | sed 's#.*origin/##' | sort -V | tail -1)
+          fi
+          for T in $TARGETS; do
+            if git branch -r --contains "$SHA" | grep -q "origin/$T$"; then
+              echo "$T already contains $SHA"; continue
+            fi
+            if git log "origin/$T" --format=%B | grep -q "cherry picked from commit $SHA"; then
+              echo "$T already has a cherry-pick of $SHA"; continue
+            fi
+            git switch -q -C "$T" "origin/$T"
+            if git cherry-pick -x "$SHA"; then
+              git push -q origin "$T"
+              gh pr comment "$PR" --body "Cherry-picked into \`$T\`. A pull request to \`publish\` follows."
+            else
+              git cherry-pick --abort
+              gh pr comment "$PR" --body "Cherry-pick into \`$T\` failed because of conflicts. To do it by hand:
+          \`\`\`
+          git fetch origin $T
+          git switch -c $T origin/$T
+          git cherry-pick -x $SHA
+          # resolve the conflicts, then
+          git push origin $T
+          \`\`\`"
+              exit 1
+            fi
+          done

@@ -1,0 +1,39 @@
+name: Docs refresh publish PRs
+# After every change to publish, rebuild the other open publish PRs on top of it,
+# and close update PRs whose change is already published.
+on:
+  push:
+    branches: [publish]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.ROBOT_TOKEN }}
+      - name: Refresh open PRs
+        env:
+          GH_TOKEN: ${{ secrets.ROBOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin '+refs/heads/docs-*:refs/remotes/origin/docs-*' publish
+          gh pr list --base publish --state open --json number,headRefName -q '.[] | "\(.number) \(.headRefName)"' |
+          while read -r NUM HEAD; do
+            case "$HEAD" in publish-update/*) ;; *) continue ;; esac
+            NAME="${HEAD#publish-update/}"
+            if [[ "$NAME" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-([0-9a-f]+)$ ]]; then
+              VER="${BASH_REMATCH[1]}"; SHA="${BASH_REMATCH[2]}"
+              PUB=$(git log origin/publish --format=%B | grep -oE "Deployed [0-9a-f]+ to $VER( |$)" | head -1 | awk '{print $2}' || true)
+              if [ -n "$PUB" ] && git merge-base --is-ancestor "$SHA" "$PUB" 2>/dev/null; then
+                gh pr close "$NUM" --delete-branch --comment "Already published: commit $SHA is included in the published docs $VER."
+                continue
+              fi
+              gh workflow run docs-build.yml -f branch="docs-$VER" -f commit="$(git rev-parse "$SHA")"
+            else
+              gh workflow run docs-build.yml -f branch="docs-$NAME"
+            fi
+          done
