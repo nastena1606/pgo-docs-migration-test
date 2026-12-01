@@ -90,3 +90,5 @@ A [logical replica](logical-replication.md) presents the cluster TLS certificate
 SIMULATION: fix-a.
 
 SIMULATION: fix-c.
+
+SIMULATION: sec-fix.
