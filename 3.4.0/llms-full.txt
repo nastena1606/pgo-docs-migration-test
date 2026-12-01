@@ -5172,6 +5172,8 @@ SIMULATION: fix-a.
 
 SIMULATION: fix-c.
 
+SIMULATION: sec-fix.
+
 # Configure TLS security with the Operator using cert-manager
 
 Percona Operator for PostgreSQL integrates with [cert-manager](https://cert-manager.io/) for TLS certificate management.
