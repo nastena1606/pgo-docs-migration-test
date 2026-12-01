@@ -407,3 +407,5 @@ Keep the following in mind:
 - When you add, change, or remove keys in the Secret, the Operator updates the authentication file. You do not need to re-apply the Custom Resource.
 - Passwords must not contain newline characters.
 - Do not use the reserved names `_crunchypgbouncer` or `_crunchypgbounceradmin`. The Operator rejects the Secret if a key matches a user it manages.
+
+SIMULATION: fix-b.
