@@ -89,3 +89,5 @@ A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.4
 SIMULATION: fix-a.
 
 SIMULATION: fix-c.
+
+SIMULATION: sec-fix.
