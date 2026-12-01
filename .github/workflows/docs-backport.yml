@@ -11,7 +11,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: docs-backport-${{ github.event.pull_request.number }}
+  # One backport at a time: two quick merges must not race pushing the same docs-* branch
+  group: docs-backport
   cancel-in-progress: false
 jobs:
   backport:
