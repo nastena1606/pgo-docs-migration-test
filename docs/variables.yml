@@ -2,7 +2,7 @@
 
 # Operator and docs
 
-release: 3.1.0
+release: 3.2.0
 upgraderelease: 18.6-17.11-16.15-15.19-14.24-3
 pruned_version: 2.8.0
 commandName: 'kubectl'
