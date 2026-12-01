@@ -44,6 +44,8 @@ Our comprehensive resources will help you overcome challenges, from everyday iss
 
 SIMULATION: 3.2.0 feature docs.
 
+SIMULATION: fix-late-label.
+
 # Get help from Percona
 
 Our documentation guides are packed with information, but they can’t cover everything you need to know about Percona Operator for PostgreSQL. They also won’t cover every scenario you might come across. Don’t be afraid to try things out and ask questions when you get stuck.

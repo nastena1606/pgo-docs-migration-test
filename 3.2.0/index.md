@@ -37,3 +37,5 @@ Our comprehensive resources will help you overcome challenges, from everyday iss
 [Diagnostics](https://docs.percona.com/percona-operator-for-postgresql/3.2.0/debug.html)
 
 SIMULATION: 3.2.0 feature docs.
+
+SIMULATION: fix-late-label.
