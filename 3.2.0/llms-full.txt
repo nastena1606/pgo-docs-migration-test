@@ -5139,6 +5139,8 @@ A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.2
 
 SIMULATION: fix-a.
 
+SIMULATION: fix-c.
+
 # Configure TLS security with the Operator using cert-manager
 
 Percona Operator for PostgreSQL integrates with [cert-manager](https://cert-manager.io/) for TLS certificate management.
