@@ -84,4 +84,4 @@ If a node fails, the expectation is that the volume can be mounted elsewhere and
 
 For a comparison of Percona’s approach with other deployment models, see [Comparison with other solutions](compare.md).
 
-SIMULATION: feature-y.
+SIMULATION: feature-y, edited.
