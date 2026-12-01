@@ -6,13 +6,14 @@ name: Docs build publish PR
 # Merging the PR is what publishes the docs.
 on:
   push:
-    # No paths filter: creating a docs-* branch must start a build even when it
+    # No paths filter: creating security/X.Y.Z must start a build even when it
     # has no changes compared to the default branch.
-    branches: ['docs-[0-9]*']
+    # Only security/X.Y.Z, not the security build's pull request branches security/X.Y.Z-N
+    branches: ['security/[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       branch:
-        description: Docs production branch, for example docs-3.2.0
+        description: Production branch, for example security/3.2.0
         required: true
       commit:
         description: Commit on that branch to build. Empty means the branch head

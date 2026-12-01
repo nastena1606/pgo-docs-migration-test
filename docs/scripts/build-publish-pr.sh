@@ -4,7 +4,8 @@
 # The caller opens or updates the pull request to publish.
 #
 # Run from the repository root. Inputs (environment):
-#   SRC   docs production branch name, for example docs-3.2.0
+#   SRC   production branch name, for example security/3.2.0. The security build
+#         uses the same branch.
 # Outputs: KEY=value lines appended to $OUT (defaults to $GITHUB_ENV, else stdout):
 #   MODE (release | update | none), PRB, RELEASE, SHORT, TITLE, INCLUDES (multi-line)
 set -euo pipefail
@@ -14,8 +15,8 @@ OUT="${OUT:-${GITHUB_ENV:-/dev/stdout}}"
 HEAD_SHA=$(git rev-parse HEAD)
 SHORT=$(git rev-parse --short=8 HEAD)
 RELEASE=$(grep '^release:' docs/variables.yml | awk '{print $2}')
-if [ "$SRC" != "docs-$RELEASE" ]; then
-  echo "::error::Branch $SRC has release: $RELEASE in docs/variables.yml. Expected docs-$RELEASE." >&2
+if [ "$SRC" != "security/$RELEASE" ]; then
+  echo "::error::Branch $SRC has release: $RELEASE in docs/variables.yml. Expected security/$RELEASE." >&2
   exit 1
 fi
 
@@ -32,6 +33,12 @@ if echo "$VERSIONS" | jq -e --arg v "$RELEASE" 'any(.[]; .version == $v)' >/dev/
   if [ -n "$PUB" ] && git cat-file -e "$PUB^{commit}" 2>/dev/null; then
     if git merge-base --is-ancestor "$HEAD_SHA" "$PUB"; then
       echo "Commit $SHORT of $SRC is already published."
+      echo "MODE=none" >> "$OUT"
+      exit 0
+    fi
+    # The security build also pushes to this branch. Skip when nothing under docs/ changed.
+    if git diff --quiet "$PUB" HEAD -- docs/; then
+      echo "No docs changes in $SRC since the published build $PUB."
       echo "MODE=none" >> "$OUT"
       exit 0
     fi

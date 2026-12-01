@@ -1,5 +1,6 @@
 name: Docs production branch
-# On a release tag vX.Y.Z, create the docs production branch docs-X.Y.Z from the tag.
+# On a release tag vX.Y.Z, create the production branch security/X.Y.Z from the tag, unless it
+# already exists. The same branch is used by the security build.
 # Pushing that branch starts "Docs build publish PR". Nothing is published until
 # the docs team merges the resulting pull request to the publish branch.
 on:
@@ -28,11 +29,11 @@ jobs:
           VERSION="${TAG#v}"
           RELEASE=$(grep '^release:' docs/variables.yml | awk '{print $2}')
           if [ "$RELEASE" != "$VERSION" ]; then
-            echo "::error::Tag $TAG has release: $RELEASE in docs/variables.yml. Bump it on main, then create docs-$VERSION by hand from the tag plus that commit."
+            echo "::error::Tag $TAG has release: $RELEASE in docs/variables.yml. Bump it on main, then create security/$VERSION by hand from the tag plus that commit."
             exit 1
           fi
-          if git ls-remote --exit-code --heads origin "docs-$VERSION" >/dev/null; then
-            echo "docs-$VERSION already exists." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          if git ls-remote --exit-code --heads origin "security/$VERSION" >/dev/null; then
+            echo "security/$VERSION already exists." >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          git push origin "HEAD:refs/heads/docs-$VERSION"
-          echo "Created docs-$VERSION from $TAG." >> "$GITHUB_STEP_SUMMARY"
+          git push origin "HEAD:refs/heads/security/$VERSION"
+          echo "Created security/$VERSION from $TAG." >> "$GITHUB_STEP_SUMMARY"

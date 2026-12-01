@@ -2,7 +2,7 @@ name: Docs build check
 # Builds the docs in strict mode for pull requests that change them. Never deploys.
 on:
   pull_request:
-    branches: [main, 'docs-[0-9]*']
+    branches: [main, 'security/[0-9]+.[0-9]+.[0-9]+']
     paths: ['docs/**', '.github/workflows/docs-*.yml']
 permissions:
   contents: read
