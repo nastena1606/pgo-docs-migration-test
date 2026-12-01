@@ -1,13 +1,20 @@
 name: Docs backport to production branch
-# When a pull request to main with the docs-publish label is merged, or gets the
-# label after merge, cherry-pick its commit into a docs production branch.
-# Target: the branch named in a label "docs-publish:docs-X.Y.Z", otherwise the
-# newest docs-* branch. Never checks out the pull request head, which keeps
-# pull_request_target safe for pull requests from forks.
+# Cherry-picks merged pull requests labelled "docs-publish" from main into a docs
+# production branch, which starts "Docs build publish PR".
+# Target: the branch named in a label "docs-publish:docs-X.Y.Z", otherwise the newest docs-*.
+#
+# Runs on push to main, not on pull_request_target: GitHub blocks pull_request_target
+# by default in public repositories from 2026-12-02. Push workflows run from main
+# with the repository secrets, also for merged pull requests from forks.
+# Label added after the merge: run this workflow by hand with the PR number.
 on:
-  pull_request_target:
-    types: [closed, labeled]
+  push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of a merged pull request to main to backport
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -16,10 +23,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backport:
-    if: >-
-      github.event.pull_request.merged == true &&
-      (github.event.action == 'closed' || startsWith(github.event.label.name, 'docs-publish')) &&
-      contains(join(github.event.pull_request.labels.*.name, ' '), 'docs-publish')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,35 +30,53 @@ jobs:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.ROBOT_TOKEN }}
-      - name: Cherry-pick and push
+      - name: Cherry-pick labelled pull requests
         env:
           GH_TOKEN: ${{ secrets.ROBOT_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.merge_commit_sha }}
-          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+          REPO: ${{ github.repository }}
+          PR_INPUT: ${{ inputs.pr }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
         run: |
           set -euo pipefail
           git config user.name "GitHub Action"
           git config user.email "github-action@users.noreply.github.com"
           git fetch -q origin '+refs/heads/docs-*:refs/remotes/origin/docs-*'
-          TARGETS=$(echo "$LABELS" | tr ' ' '\n' | sed -n 's/^docs-publish:\(docs-[0-9.]*\)$/\1/p')
-          if [ -z "$TARGETS" ]; then
-            TARGETS=$(git branch -r --list 'origin/docs-*' | sed 's#.*origin/##' | sort -V | tail -1)
+
+          # Pull requests to handle: the given one, or the ones merged by this push
+          if [ -n "$PR_INPUT" ]; then
+            PRS="$PR_INPUT"
+          else
+            PRS=""
+            for C in $(git rev-list --reverse "$BEFORE..$AFTER" 2>/dev/null || echo "$AFTER"); do
+              PRS="$PRS $(gh api "repos/$REPO/commits/$C/pulls" -q '.[] | select(.merged_at != null and .base.ref == "main") | .number' || true)"
+            done
           fi
-          for T in $TARGETS; do
-            if git branch -r --contains "$SHA" | grep -q "origin/$T$"; then
-              echo "$T already contains $SHA"; continue
+
+          for PR in $PRS; do
+            INFO=$(gh pr view "$PR" -R "$REPO" --json mergeCommit,labels,state)
+            [ "$(echo "$INFO" | jq -r .state)" = "MERGED" ] || { echo "#$PR is not merged"; continue; }
+            LABELS=$(echo "$INFO" | jq -r '.labels[].name')
+            echo "$LABELS" | grep -q '^docs-publish' || { echo "#$PR has no docs-publish label"; continue; }
+            SHA=$(echo "$INFO" | jq -r .mergeCommit.oid)
+            TARGETS=$(echo "$LABELS" | sed -n 's/^docs-publish:\(docs-[0-9.]*\)$/\1/p')
+            if [ -z "$TARGETS" ]; then
+              TARGETS=$(git branch -r --list 'origin/docs-*' | sed 's#.*origin/##' | sort -V | tail -1)
             fi
-            if git log "origin/$T" --format=%B | grep -q "cherry picked from commit $SHA"; then
-              echo "$T already has a cherry-pick of $SHA"; continue
-            fi
-            git switch -q -C "$T" "origin/$T"
-            if git cherry-pick -x "$SHA"; then
-              git push -q origin "$T"
-              gh pr comment "$PR" --body "Cherry-picked into \`$T\`. A pull request to \`publish\` follows."
-            else
-              git cherry-pick --abort
-              gh pr comment "$PR" --body "Cherry-pick into \`$T\` failed because of conflicts. To do it by hand:
+            for T in $TARGETS; do
+              if git merge-base --is-ancestor "$SHA" "origin/$T"; then
+                echo "$T already contains $SHA"; continue
+              fi
+              if git log "origin/$T" --format=%B | grep -q "cherry picked from commit $SHA"; then
+                echo "$T already has a cherry-pick of $SHA"; continue
+              fi
+              git switch -q -C "$T" "origin/$T"
+              if git cherry-pick -x "$SHA"; then
+                git push -q origin "$T"
+                gh pr comment "$PR" -R "$REPO" --body "Cherry-picked into \`$T\`. A pull request to \`publish\` follows."
+              else
+                git cherry-pick --abort
+                gh pr comment "$PR" -R "$REPO" --body "Cherry-pick into \`$T\` failed because of conflicts. To do it by hand:
           \`\`\`
           git fetch origin $T
           git switch -c $T origin/$T
@@ -63,6 +84,7 @@ jobs:
           # resolve the conflicts, then
           git push origin $T
           \`\`\`"
-              exit 1
-            fi
+                exit 1
+              fi
+            done
           done
