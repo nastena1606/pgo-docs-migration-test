@@ -154,3 +154,5 @@ It may take ten minutes to get the cluster actually deleted after executing this
 
     After deleting the cluster, all data stored in it will be lost!
 
+
+SIMULATION: fix-old.
