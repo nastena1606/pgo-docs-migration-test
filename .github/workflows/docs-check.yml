@@ -21,3 +21,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: mkdocs build --strict
+        env:
+          # git-committers is on when CI is set and warns without a token, which --strict turns into a failure.
+          # The check is about content, so build without the contributor list.
+          CI: 'false'
