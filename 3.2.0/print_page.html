@@ -12256,7 +12256,8 @@ and save it to the appropriate Secret. You can remove the old password with the
 <li>Passwords must not contain newline characters.</li>
 <li>Do not use the reserved names <code>_crunchypgbouncer</code> or <code>_crunchypgbounceradmin</code>. The Operator rejects the Secret if a key matches a user it manages.</li>
 </ul>
-<p>SIMULATION: fix-b.</p></body></html></section>
+<p>SIMULATION: fix-b.</p>
+<p>SIMULATION: fix-d.</p></body></html></section>
                     <section class='print-page md-section' id='section-6-2' heading-number='6.2'>
                         <h1>LDAP authentication<a class='headerlink' href='#section-6-2' title='Permanent link'></a>
                         </h1>
@@ -14491,7 +14492,8 @@ Replica instances.</p>
 <p>If you want to clean up SSL objects, set the <code>finalizers.percona.com/delete-ssl</code> finalizer in the Custom Resource. The Operator deletes the TLS Secrets.</p>
 <h2 id="tls-logical-replica-connections">Logical replica connections<a class="headerlink" href="#tls-logical-replica-connections" title="Permanent link">¶</a></h2>
 <p>A <a href="#logical-replication">logical replica</a> presents the cluster TLS certificate. Prefer <code>sslmode=verify-ca</code>. Hostname verification (<code>sslmode=verify-full</code>) can fail because the certificate SANs may not include the logical replica Service DNS name (<code>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;</code>). If you use custom certificates, add that name to the server certificate. See <a href="#tls-manual">Generate certificates manually</a>.</p>
-<p>SIMULATION: fix-a.</p></body></html></section><section class="print-page" id="tls-cert-manager" heading-number="6.8.2"><html><head>
+<p>SIMULATION: fix-a.</p>
+<p>SIMULATION: fix-c.</p></body></html></section><section class="print-page" id="tls-cert-manager" heading-number="6.8.2"><html><head>
         <script type="text/javascript">
         document.addEventListener('DOMContentLoaded', function () {
             remove_material_navigation();remove_mkdocs_theme_navigation();generate_toc();

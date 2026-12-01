@@ -409,3 +409,5 @@ Keep the following in mind:
 - Do not use the reserved names `_crunchypgbouncer` or `_crunchypgbounceradmin`. The Operator rejects the Secret if a key matches a user it manages.
 
 SIMULATION: fix-b.
+
+SIMULATION: fix-d.
