@@ -7052,12 +7052,13 @@ Replica instances.</p>
 <p>If you want to clean up SSL objects, set the <code>finalizers.percona.com/delete-ssl</code> finalizer in the Custom Resource. The Operator deletes the TLS Secrets.</p>
 <h2 id="logical-replica-connections">Logical replica connections<a data-markdown-ignore class="headerlink" href="#logical-replica-connections" title="Permanent link">¶</a></h2>
 <p>A <a href="logical-replication.html">logical replica</a> presents the cluster TLS certificate. Prefer <code>sslmode=verify-ca</code>. Hostname verification (<code>sslmode=verify-full</code>) can fail because the certificate SANs may not include the logical replica Service DNS name (<code>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;</code>). If you use custom certificates, add that name to the server certificate. See <a href="tls-manual.html">Generate certificates manually</a>.</p>
+<p>SIMULATION: fix-a.</p>
 <hr>
 <div class="md-source-file">
   <small>
     
       Last update:
-      <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="September 9, 2026 12:43:05 UTC">September 9, 2026</span>
+      <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 11:52:08 UTC">December 1, 2026</span>
       
         <br>
         Created:
